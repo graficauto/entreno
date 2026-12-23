@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1452a0">
+<title>Entreno</title>
+<meta name="claude:search" content="App de gimnasio para el móvil con estilo de pista de pádel, azul con verde lima y letra Oswald. Muestra la sesión del día con cada ejercicio, sus series para marcar, un temporizador de descanso automático el esfuerzo de cada uno y vídeos animados en 3D de la técnica. Tiene pestañas de semana, diario de dolor e información.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Entreno">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+@font-face{font-family:Oswald;src:url(fonts/oswald-latin.woff2) format("woff2");font-weight:200 700;font-display:swap}
+:root{color-scheme:light;--court:#1452a0;--deep:#0b2c57;--lime:#dff35b;--lime2:#b9cc2a;--card:#ffffff;--soft:#4b6a92;--line:#c9d6e8;--ok:#12a150}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--court);color:#fff;font:16px/1.45 Oswald,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+body::before{content:"";position:fixed;inset:0;background:linear-gradient(#fff 0 0) 50% 0/2px 100% no-repeat;opacity:.9;pointer-events:none;z-index:0}
+main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top,0px)) 16px calc(170px + env(safe-area-inset-bottom,0px))}
+h1{font-size:56px;line-height:.95;margin:0;font-weight:700;text-transform:uppercase}
+h2{font-size:20px;margin:26px 0 10px;font-weight:700;text-transform:uppercase;letter-spacing:.3px}
+p{margin:0 0 8px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.top{padding-bottom:16px;margin-bottom:16px;border-bottom:2px solid #ffffff60}
+.hd{display:flex;justify-content:space-between;align-items:end;gap:12px}
+.day{color:var(--lime);font-weight:700;font-size:16px}
+.ring{font-weight:700;font-size:28px;white-space:nowrap;line-height:1}
+.ring small{font-size:15px;font-weight:500;margin-left:4px;opacity:.85}
+.bar{height:8px;border-radius:4px;background:#ffffff33;margin:14px 0 0;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--lime);transition:width .3s}
+.ex{background:var(--card);color:var(--deep);border-radius:18px;margin-bottom:10px;overflow:hidden}
+.row{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px}
+.th{width:56px;height:56px;border-radius:50%;background:var(--lime);display:grid;place-items:center;overflow:hidden;border:0;padding:0}
+.th video{width:100%;height:100%;object-fit:cover}
+.th svg{width:24px;height:24px;fill:var(--deep)}
+.nm{font-weight:500;font-size:17px;line-height:1.15;text-align:left;background:none;border:0;padding:0}
+.dose{font-size:30px;font-weight:700;line-height:1;margin-top:3px;white-space:nowrap}
+.sub{font-size:14px;font-weight:500;color:var(--soft);margin-top:3px}
+.ef{color:var(--court);font-weight:700}
+.sets{display:grid;grid-template-columns:repeat(3,28px);gap:6px;justify-content:end}
+.sets button{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);background:#fff;padding:0}
+.sets button[aria-pressed=true]{background:var(--lime);border-color:var(--lime2)}
+.ex.done{background:#f1f8d0}
+.det{display:none;padding:0 12px 14px}
+.ex.open .det{display:block}
+.det video{display:block;width:100%;max-height:68vh;aspect-ratio:9/16;object-fit:cover;border-radius:14px;background:#121417;margin-bottom:12px}
+.ph{aspect-ratio:16/9;border-radius:14px;background:#eef3fa;display:grid;place-items:center;color:var(--soft);font-size:15px;margin-bottom:12px;text-align:center;padding:12px}
+ol{margin:0 0 10px;padding:0;list-style:none;counter-reset:c}
+ol li{counter-increment:c;display:flex;gap:10px;align-items:center;padding:5px 0;font-weight:500;font-size:17px}
+ol li::before{content:counter(c);flex:none;width:28px;height:28px;border-radius:50%;background:var(--lime);color:var(--deep);display:grid;place-items:center;font-size:15px;font-weight:700}
+.home{font-size:15px;color:var(--soft)}
+.fin{font-size:15px;font-weight:700;color:var(--lime);margin:16px 4px 6px;text-transform:uppercase}
+.timer{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(82px + env(safe-area-inset-bottom,0px));width:min(528px,calc(100% - 32px));background:var(--lime);color:var(--deep);border-radius:999px;padding:8px 8px 8px 22px;display:none;align-items:center;gap:8px;z-index:9;box-shadow:0 10px 30px #0004}
+.timer.show{display:flex}
+.timer b{font-size:40px;font-weight:700;font-variant-numeric:tabular-nums;flex:1;line-height:1}
+.timer.end{background:#fff}
+.timer button{min-height:48px;padding:0 16px;border-radius:999px;border:0;background:#0b2c5718;color:var(--deep);font-weight:700;font-size:17px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--deep);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom,0px);z-index:8}
+nav button{border:0;background:none;min-height:64px;display:grid;place-items:center;gap:2px;font-size:13px;font-weight:500;color:#9db4d6;padding:6px 0}
+nav svg{width:24px;height:24px;fill:currentColor}
+nav button[aria-current=page]{color:var(--lime)}
+.view{display:none}.view.on{display:block}
+.wk{display:grid;gap:8px}
+.wk button,.wk div{width:100%;background:#ffffff1a;color:#fff;border:0;border-radius:16px;padding:14px 16px;display:flex;justify-content:space-between;gap:10px;font-weight:500;text-align:left;min-height:54px;align-items:center;font-size:17px}
+.wk button{background:#fff;color:var(--deep)}
+.wk span:last-child{text-align:right;opacity:.85}
+.wk button span:last-child{color:var(--court);font-weight:700;opacity:1}
+.wk .today{outline:3px solid var(--lime)}
+.pain{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px;margin:6px 0 14px}
+.pain button{min-height:48px;border-radius:10px;border:0;background:#ffffff22;color:#fff;font-weight:700;font-size:20px;padding:0}
+.pain button[aria-pressed=true]{background:var(--lime);color:var(--deep)}
+.lbl{font-weight:500;font-size:16px;opacity:.9}
+.tg{display:flex;gap:8px;margin:6px 0 14px;flex-wrap:wrap}
+.tg button{min-height:46px;padding:0 20px;border-radius:999px;border:0;background:#ffffff22;color:#fff;font-weight:700}
+.tg button[aria-pressed=true]{background:#fff;color:var(--deep)}
+.big{width:100%;min-height:56px;border-radius:999px;border:0;background:var(--lime);color:var(--deep);font-weight:700;font-size:19px;text-transform:uppercase}
+.ghost{background:#fff;margin-top:8px}
+.ent{background:#fff;color:var(--deep);border-radius:14px;padding:10px 14px;margin-top:8px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}
+.ent b{font-size:26px}.ent .hi{color:#d92d20}
+.ent small{color:var(--soft);font-size:14px}
+.ent button{grid-row:1/3;grid-column:2;border:0;background:none;color:var(--soft);min-height:44px}
+.sem{display:grid;gap:8px}
+.sem div{background:#fff;color:var(--deep);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:14px minmax(0,1fr);gap:12px;align-items:start;font-size:16px}
+.sem i{width:14px;height:14px;border-radius:50%;margin-top:5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{background:#ffffff22;border-radius:999px;padding:6px 14px;font-size:15px;font-weight:500}
+.soft{opacity:.85;font-size:16px;font-weight:400}
+.snd{display:flex;gap:8px;margin-top:8px}
+.snd button{flex:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<section class="view on" id="v-hoy">
+<div class="top"><div class="hd"><div><div class="day" id="dlabel"></div><h1 id="dname"></h1></div><div class="ring" id="count"></div></div>
+<div class="bar"><i id="pbar" style="width:0"></i></div></div>
+<div id="list"></div>
+<p class="soft" style="margin-top:14px">Toca una casilla al acabar cada serie y arranca el descanso. En azul, cuántas repeticiones dejar en reserva. Toca el ejercicio para ver el vídeo.</p>
+</section>
+
+<section class="view" id="v-semana">
+<h1>Semana</h1>
+<h2>Toca un día de gimnasio para abrirlo</h2>
+<div class="wk" id="wk"></div>
+<p class="soft" style="margin-top:12px">Pierna va antes de un día de pádel: deja 3 repeticiones en reserva. Hasta el visto bueno del traumatólogo, mejor dos partidos a la semana.</p>
+</section>
+
+<section class="view" id="v-diario">
+<h1>Diario</h1>
+<h2>¿Cómo está la rodilla?</h2>
+<div class="lbl">Dolor hoy</div>
+<div class="pain" id="pp"></div>
+<div class="lbl">Dolor al día siguiente de la última sesión</div>
+<div class="pain" id="pn"></div>
+<div class="lbl">Hinchazón o cojera</div>
+<div class="tg" id="ph"><button type="button" data-v="No" aria-pressed="true">No</button><button type="button" data-v="Sí" aria-pressed="false">Sí</button></div>
+<button class="big" type="button" id="save">Guardar</button>
+<button class="big ghost" type="button" id="copy">Copiar para el traumatólogo</button>
+<p class="soft" id="msg" style="margin-top:8px"></p>
+<div id="ents"></div>
+</section>
+
+<section class="view" id="v-info">
+<h1>Info</h1>
+<h2>Semáforo del dolor</h2>
+<div class="sem">
+<div><i style="background:var(--ok)"></i><span><b>Hasta 3 de 10</b> y se pasa en 24 h: sigue.</span></div>
+<div><i style="background:#f2b233"></i><span><b>Más de 24 h, cojera o hinchazón:</b> en pierna, una serie menos y menos peso.</span></div>
+<div><i style="background:var(--acc)"></i><span><b>Bloqueo, fallo o dolor fuerte:</b> para y consulta.</span></div>
+</div>
+<h2>Esfuerzo</h2>
+<div class="sem">
+<div><i style="background:var(--acc)"></i><span><b>Reserva 2:</b> acaba la serie pudiendo hacer 2 repeticiones más. Nunca al fallo.</span></div>
+<div><i style="background:var(--ink)"></i><span><b>7 de 10:</b> en los isométricos, fuerza alta pero sin dolor.</span></div>
+</div>
+<h2>Por ahora no</h2>
+<div class="chips"><span>Sentadilla o prensa profundas</span><span>Curl femoral</span><span>Zancadas profundas</span><span>Rodilla izquierda en el banco</span><span>Saltos</span><span>Pádel en amarillo</span></div>
+<h2>Por qué así</h2>
+<p class="soft">El plan cuida la rodilla izquierda: no hay curl femoral, los isquios trabajan desde la cadera y el cuádriceps en recorrido corto.</p>
+<p class="soft">Plan orientativo: revísalo con tu traumatólogo o fisio.</p>
+<h2>Campana</h2>
+<p class="soft">Suena al acabar cada descanso. Si no la oyes, quita el modo silencio del iPhone.</p>
+<div class="snd"><button class="big ghost" type="button" id="tb">Probar campana</button></div>
+</section>
+</main>
+
+<div class="timer" id="tm" role="timer" aria-live="polite"><b id="tt">60</b><button type="button" id="tadd">+15</button><button type="button" id="tx">Cerrar</button></div>
+
+<nav id="nav">
+<button type="button" data-v="hoy" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 10h2V7h2v10H5v-3H3zm16 0h2v4h-2v3h-2V7h2zM8 11h8v2H8z"/></svg>Hoy</button>
+<button type="button" data-v="semana"><svg viewBox="0 0 24 24"><path d="M7 2h2v2h6V2h2v2h3v18H4V4h3zm-1 8v10h12V10z"/></svg>Semana</button>
+<button type="button" data-v="diario"><svg viewBox="0 0 24 24"><path d="M5 3h14v18H5zm3 4v2h8V7zm0 4v2h8v-2zm0 4v2h5v-2z"/></svg>Diario</button>
+<button type="button" data-v="info"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20m-1 8v8h2v-8zm0-4v2h2V6z"/></svg>Info</button>
+</nav>
+
+<script>
+{
+const E={
+pren:{n:'Prensa isométrica',c:['Rodillas a 30-45°','Empuja sin mover el peso','Fuerza 7 de 10'],h:'Sentadilla isométrica en pared',f:'7 de 10'},
+ext:{n:'Extensión de rodilla',c:['Tope de la máquina en 45°','Baja en 3 segundos','Espalda pegada al respaldo'],h:'Silla alta con tobillera',f:'Reserva 2-3'},
+rdl:{n:'Peso muerto rumano',c:['Rodillas algo dobladas y quietas','Cadera atrás, espalda neutra','Sube apretando glúteos'],h:'Con mancuernas',f:'Reserva 3'},
+cajon:{n:'Subida al cajón',c:['Cajón bajo','Rodilla alineada con el pie','Baja en 3 segundos'],h:'Escalón de 15-20 cm',f:'Reserva 3'},
+abd:{n:'Abductores en máquina',c:['Abre con fuerza','Vuelve en 2 segundos','Espalda apoyada'],h:'Pasos laterales con banda',f:'Reserva 2'},
+gem:{n:'Gemelos de pie',c:['Sube en 1 segundo','Pausa arriba','Baja en 3 hasta estirar'],h:'En un escalón, a una pierna',f:'Reserva 2'},
+rdl1:{n:'Peso muerto rumano a una pierna',c:['Mancuerna en la mano contraria','Cadera atrás, cadera cuadrada','Pierna libre en línea con la espalda'],h:'Igual, con mancuerna o garrafa',f:'Reserva 3'},
+plan:{n:'Plancha frontal',c:['Cuerpo en línea','Glúteos apretados','Sin apoyar rodillas'],h:'Igual',f:'Técnica'},
+isq:{n:'Isquios isométrico',c:['Rodilla a 30°','Talón clavado hacia ti','Media fuerza, sin dolor'],h:'Igual',f:'5-7 de 10'},
+hip:{n:'Hip thrust',c:['Espalda en el banco','Pies cerca','Aprieta 2 s arriba'],h:'Puente con mancuerna',f:'Reserva 3'},
+adu:{n:'Aductores, suave',c:['Recorrido corto','Peso ligero','Si molesta, balón entre rodillas'],h:'Balón entre las rodillas',f:'Suave'},
+dbug:{n:'Dead bug',c:['Lumbar pegada al suelo','Brazo y pierna contrarios','Lento'],h:'Igual',f:'Técnica'},
+slr:{n:'Elevación de pierna recta',c:['Rodilla bloqueada','Sube a la altura de la otra','Baja despacio'],h:'Igual',f:'Suave'},
+banca:{n:'Press de banca',c:['Escápulas juntas','Baja al pecho con control','Pies firmes'],h:'Mancuernas en el suelo',f:'Reserva 1-2'},
+remo:{n:'Remo con pecho apoyado',c:['Pecho en el apoyo','Codos atrás','Junta escápulas'],h:'Remo a una mano en mesa',f:'Reserva 1-2'},
+hom:{n:'Press de hombros',c:['Sentado y apoyado','Desde las orejas','Sin arquear'],h:'Igual con mancuernas',f:'Reserva 1-2'},
+face:{n:'Face pull',c:['Polea alta, cuerda','Tira hacia la cara','Codos abiertos'],h:'Aperturas con banda',f:'Reserva 2'},
+curl:{n:'Curl con barra Z',c:['Codos pegados','Sin balanceo','Baja en 2 s'],h:'Mancuernas',f:'Reserva 1-2'},
+pall:{n:'Press Pallof',c:['De lado a la polea','Brazos al frente','Que no gire el tronco'],h:'Con banda',f:'Técnica'},
+incl:{n:'Press inclinado',c:['Banco a 30°','Baja a los lados del pecho','Empuja hacia la cara'],h:'Flexiones inclinadas',f:'Reserva 1-2'},
+jal:{n:'Jalón al pecho',c:['Agarre ancho','Baja los codos','Al pecho, no a la nuca'],h:'Banda en la puerta',f:'Reserva 1-2'},
+remS:{n:'Remo en polea baja',c:['Espalda recta','Hacia el ombligo','Rodillas sin bloquear'],h:'Banda sentado',f:'Reserva 1-2'},
+lat:{n:'Elevaciones laterales',c:['Codo algo doblado','Hasta el hombro','Sin impulso'],h:'Mancuernas',f:'Reserva 1-2'},
+dom:{n:'Dominadas',c:['Agarre algo más ancho que los hombros','Pecho hacia la barra','Baja apoyando en un banco, sin saltar'],h:'Jalón con banda en la puerta',f:'Reserva 2'},
+tri:{n:'Tríceps con cuerda',c:['Codos pegados','Abre la cuerda abajo','Sube controlando'],h:'Mancuerna sobre la cabeza',f:'Reserva 1-2'},
+plat:{n:'Plancha lateral',c:['Cadera arriba','Apoya el lateral, no la rótula','Respira'],h:'Igual',f:'Técnica'}
+};
+// [id, series, reps, unidad, descanso]
+const D=[
+{t:'Torso A',d:'Lunes',x:[['slr',2,'12',' por pierna',30],['banca',4,'6-10','',120],['remo',4,'6-10','',120],['hom',3,'8-12','',90],['face',3,'15','',60],['curl',3,'10-12','',60],['pall',3,'10',' por lado',45],['dom',3,'máx','',90]]},
+{t:'Pierna A',d:'Miércoles',x:[['pren',5,'30-45 s','',60],['ext',3,'12','',60],['rdl',3,'8-10','',120],['cajon',3,'8',' por pierna',60],['abd',3,'15','',45],['gem',3,'15','',45],['plan',3,'30-45 s','',45],['lat',3,'12-15','',45]]},
+{t:'Torso B',d:'Jueves',x:[['incl',4,'6-10','',120],['jal',4,'6-10','',120],['remS',3,'10-12','',90],['tri',3,'10-12','',60],['plat',3,'30 s',' por lado',45],['lat',3,'12-15','',45]]},
+{t:'Pierna B',d:'Viernes',x:[['isq',4,'30 s','',45],['pren',3,'45 s','',60],['hip',4,'8-10','',120],['cajon',3,'8',' por pierna',60],['adu',3,'12','',45],['gem',3,'12',' a una pierna',45],['rdl1',3,'8',' por pierna',60],['dbug',3,'10','',45],['dom',3,'máx','',90]]}
+];
+const W=[['Lunes','Torso A + pádel',0],['Martes','Pádel',-1],['Miércoles','Pierna A',1],['Jueves','Torso B + pádel',2],['Viernes','Pierna B',3],['Sábado','Pádel',-1],['Domingo','Descanso',-1]];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dow=(new Date().getDay()+6)%7;
+const nxt=[0,1,1,2,3,0,0];
+let cur=W[dow][2]>=0?W[dow][2]:nxt[dow];
+let open=-1;
+const vid=k=>'videos/'+k+'.mp4';
+const play='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+function st(){const s=ls.get('app1.sets',{});return s.date===today()?s:{date:today(),d:{}}}
+function render(){
+const d=D[cur],s=st(),done=s.d[cur]||{};
+document.getElementById('dlabel').textContent=W[dow][2]===cur?'Hoy · '+W[dow][0]:D[cur].d+(W[dow][2]<0?' · hoy no toca gimnasio':'');
+document.getElementById('dname').textContent=d.t;
+const tot=d.x.reduce((a,x)=>a+x[1],0),got=d.x.reduce((a,x,j)=>a+(done[j]||0),0);
+document.getElementById('count').innerHTML=got+'/'+tot+'<small>series</small>';
+document.getElementById('pbar').style.width=(tot?got/tot*100:0)+'%';
+document.getElementById('list').innerHTML=d.x.map((x,j)=>{const e=E[x[0]],n=done[j]||0;
+const fin=j===d.x.length-1?'<p class="fin">Final de la sesión</p>':'';
+return fin+`<article class="ex${n>=x[1]?' done':''}${open===j?' open':''}" data-j="${j}"><div class="row"><button class="th" type="button" data-o="${j}" aria-label="Técnica de ${e.n}"><video src="${vid(x[0])}#t=4" muted playsinline preload="metadata" onerror="this.replaceWith(document.createRange().createContextualFragment(play))"></video></button><div><button class="nm" type="button" data-o="${j}">${e.n}</button><div class="dose">${x[1]} × ${x[2]}</div><div class="sub"><span class="ef">${e.f}</span> · ${x[4]} s${x[3]?' ·'+x[3]:''}</div></div><div class="sets">${Array.from({length:x[1]},(_,k)=>`<button type="button" data-s="${j}" data-k="${k}" aria-pressed="${k<n}" aria-label="Serie ${k+1}"></button>`).join('')}</div></div><div class="det">${open===j?`<video src="${vid(x[0])}" autoplay muted loop playsinline controls onerror="this.outerHTML='<div class=ph>Vídeo en preparación</div>'"></video>`:''}<ol>${e.c.map(c=>`<li>${c}</li>`).join('')}</ol><div class="home">En casa: ${e.h}</div></div></article>`}).join('');
+}
+document.getElementById('list').addEventListener('click',e=>{
+const sb=e.target.closest('[data-s]');
+if(sb){const j=+sb.dataset.s,k=+sb.dataset.k,s=st();s.d[cur]=s.d[cur]||{};const n=s.d[cur][j]||0;
+s.d[cur][j]=k<n?k:k+1;ls.set('app1.sets',s);render();if(k>=n){const x=D[cur].x[j];if(k+1<x[1])start(x[4]);else start(x[4]>60?90:60)}return}
+const ob=e.target.closest('[data-o]');if(ob){const j=+ob.dataset.o;open=open===j?-1:j;render()}
+});
+const tm=document.getElementById('tm'),tt=document.getElementById('tt');let endAt=0,iv=null;
+let ac=null;
+function unlock(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();}catch(e){}}
+document.addEventListener('touchend',unlock,{passive:true});document.addEventListener('click',unlock);
+function strike(t0,base){const parts=[[1,1,2.6],[1.004,.7,2.6],[2.0,.35,1.6],[2.92,.28,1.2],[4.1,.16,.8],[.5,.25,2.2]];
+const out=ac.createGain();out.gain.value=.36;out.connect(ac.destination);
+for(const[m,a,d]of parts){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=base*m;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(a,t0+.004);g.gain.exponentialRampToValueAtTime(.0008,t0+d);o.connect(g).connect(out);o.start(t0);o.stop(t0+d+.05)}}
+function bell(){try{unlock();const t=ac.currentTime+.03;strike(t,784);strike(t+.55,622)}catch(e){}}
+const fm=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+function tick(){const left=Math.ceil((endAt-Date.now())/1000);if(left>0){tt.textContent=fm(left);return}
+clearInterval(iv);iv=null;tm.classList.add('end');tt.textContent='¡A por la siguiente!';bell();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
+function start(s){clearInterval(iv);endAt=Date.now()+s*1000;tt.textContent=fm(s);tm.classList.remove('end');tm.classList.add('show');iv=setInterval(tick,250)}
+document.getElementById('tadd').onclick=()=>{if(!iv)start(15);else{endAt+=15000;tick()}};
+document.getElementById('tx').onclick=()=>{clearInterval(iv);iv=null;tm.classList.remove('show','end')};
+document.getElementById('tb').onclick=bell;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&iv)tick()});
+
+document.getElementById('wk').innerHTML=W.map((w,i)=>w[2]>=0?`<button type="button" data-g="${w[2]}" class="${i===dow?'today':''}"><span>${w[0]}</span><span>${w[1]} ›</span></button>`:`<div class="${i===dow?'today':''}"><span>${w[0]}</span><span>${w[1]}</span></div>`).join('');
+document.getElementById('wk').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;cur=+b.dataset.g;open=-1;render();go('hoy')});
+
+const pb=id=>document.getElementById(id).innerHTML=Array.from({length:11},(_,i)=>`<button type="button" data-v="${i}" aria-pressed="${i===0}">${i}</button>`).join('');
+pb('pp');pb('pn');
+const pick=id=>document.getElementById(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;for(const x of e.currentTarget.children)x.setAttribute('aria-pressed',x===b)});
+pick('pp');pick('pn');pick('ph');
+const val=id=>document.querySelector('#'+id+' [aria-pressed=true]').dataset.v;
+let log=ls.get('app1.log',[]);if(!Array.isArray(log))log=[];
+const fmt=s=>{const[y,m,d]=String(s).split('-');return d+'/'+m};
+function draw(){log.sort((a,b)=>String(b.d).localeCompare(String(a.d)));
+document.getElementById('ents').innerHTML=log.map((r,i)=>`<div class="ent"><span><b class="${+r.p>3||r.h==='Sí'?'hi':''}">${esc(r.p)}/10</b> <small>${esc(fmt(r.d))} · ${esc(r.q)} · día siguiente ${esc(r.n)}/10${r.h==='Sí'?' · hinchazón':''}</small></span><button type="button" data-i="${i}" aria-label="Borrar">✕</button></div>`).join('')}
+draw();
+document.getElementById('save').onclick=()=>{
+const r={d:today(),q:W[dow][1],p:val('pp'),n:val('pn'),h:val('ph')};
+log=log.filter(o=>o.d!==r.d);log.push(r);ls.set('app1.log',log);draw();
+document.getElementById('msg').textContent=(+r.p>3||+r.n>3||r.h==='Sí')?'Guardado. Semáforo amarillo: baja la carga en pierna.':'Guardado. Semáforo verde.'};
+document.getElementById('ents').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;log.splice(+b.dataset.i,1);ls.set('app1.log',log);draw()});
+document.getElementById('copy').onclick=async()=>{const t='Diario de rodilla izquierda\n'+log.map(r=>`${fmt(r.d)} · ${r.q} · dolor ${r.p}/10 · día siguiente ${r.n}/10 · hinchazón ${r.h}`).join('\n');
+try{await navigator.clipboard.writeText(t);document.getElementById('msg').textContent='Copiado.'}catch(err){document.getElementById('msg').textContent='No se ha podido copiar aquí.'}};
+
+function go(v){for(const x of document.querySelectorAll('#nav button')){if(x.dataset.v===v)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')}
+for(const s of document.querySelectorAll('.view'))s.classList.toggle('on',s.id==='v-'+v);scrollTo(0,0)}
+document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)});
+render();
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
