@@ -91,6 +91,17 @@ nav button[aria-current=page]{color:var(--lime)}
 .soft{opacity:.85;font-size:16px;font-weight:400}
 .snd{display:flex;gap:8px;margin-top:8px}
 .snd button{flex:1}
+.tri{background:#ffffff1f;border-radius:22px;padding:8px;margin-bottom:14px}
+.tri.done{background:#dff35b40}
+.th2{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 8px 10px}
+.th2 b{display:block;font-size:19px;text-transform:uppercase;color:var(--lime)}
+.th2 span{font-size:14px;font-weight:500;opacity:.9}
+.th2 .sets{grid-template-columns:repeat(4,30px)}
+.th2 .sets button{width:30px;height:30px;border-color:#ffffff80;background:transparent}
+.th2 .sets button[aria-pressed=true]{background:var(--lime);border-color:var(--lime)}
+.tri .ex{margin-bottom:6px}.tri .ex:last-child{margin-bottom:0}
+.tri .row{grid-template-columns:56px minmax(0,1fr)}
+.dose small{font-size:16px;font-weight:500;margin-left:4px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -101,14 +112,15 @@ nav button[aria-current=page]{color:var(--lime)}
 <div class="top"><div class="hd"><div><div class="day" id="dlabel"></div><h1 id="dname"></h1></div><div class="ring" id="count"></div></div>
 <div class="bar"><i id="pbar" style="width:0"></i></div></div>
 <div id="list"></div>
-<p class="soft" style="margin-top:14px">Toca una casilla al acabar cada serie y arranca el descanso. En azul, cuántas repeticiones dejar en reserva. Toca el ejercicio para ver el vídeo.</p>
+<p class="soft" style="margin-top:14px">Haz los ejercicios de cada triserie seguidos, sin descanso. Al acabar la vuelta, toca un círculo y arranca el descanso. En azul, cuántas repeticiones dejar en reserva. Toca el ejercicio para ver el vídeo.</p>
 </section>
 
 <section class="view" id="v-semana">
 <h1>Semana</h1>
+<div class="tg" id="md"><button type="button" data-m="4" aria-pressed="true">4 días</button><button type="button" data-m="3" aria-pressed="false">3 días</button></div>
 <h2>Toca un día de gimnasio para abrirlo</h2>
 <div class="wk" id="wk"></div>
-<p class="soft" style="margin-top:12px">Pierna va antes de un día de pádel: deja 3 repeticiones en reserva. Hasta el visto bueno del traumatólogo, mejor dos partidos a la semana.</p>
+<p class="soft" style="margin-top:12px">Semana de 3 días: el viernes suma la triserie de hip thrust y no hay jueves de gimnasio. Pierna va antes de un día de pádel: deja 3 repeticiones en reserva. Hasta el visto bueno del traumatólogo, mejor dos partidos a la semana.</p>
 </section>
 
 <section class="view" id="v-diario">
@@ -140,8 +152,9 @@ nav button[aria-current=page]{color:var(--lime)}
 <div><i style="background:var(--ink)"></i><span><b>7 de 10:</b> en los isométricos, fuerza alta pero sin dolor.</span></div>
 </div>
 <h2>Por ahora no</h2>
-<div class="chips"><span>Sentadilla o prensa profundas</span><span>Curl femoral</span><span>Zancadas profundas</span><span>Rodilla izquierda en el banco</span><span>Saltos</span><span>Pádel en amarillo</span></div>
+<div class="chips"><span>Sentadilla o prensa profundas</span><span>Curl femoral</span><span>Zancadas</span><span>Disco deslizante</span><span>Rodilla izquierda en el banco</span><span>Saltos</span><span>Pádel en amarillo</span></div>
 <h2>Por qué así</h2>
+<p class="soft">Triseries de torso, pierna y core. Con carga en pierna, ese ejercicio va primero, cuando estás fresco; en días de pádel, la pierna solo en isométrico o sin peso.</p>
 <p class="soft">El plan cuida la rodilla izquierda: no hay curl femoral, los isquios trabajan desde la cadera y el cuádriceps en recorrido corto.</p>
 <p class="soft">Plan orientativo: revísalo con tu traumatólogo o fisio.</p>
 <h2>Campana</h2>
@@ -186,43 +199,65 @@ jal:{n:'Jalón al pecho',c:['Agarre ancho','Baja los codos','Al pecho, no a la n
 remS:{n:'Remo en polea baja',c:['Espalda recta','Hacia el ombligo','Rodillas sin bloquear'],h:'Banda sentado',f:'Reserva 1-2'},
 lat:{n:'Elevaciones laterales',c:['Codo algo doblado','Hasta el hombro','Sin impulso'],h:'Mancuernas',f:'Reserva 1-2'},
 dom:{n:'Dominadas',c:['Agarre algo más ancho que los hombros','Pecho hacia la barra','Baja apoyando en un banco, sin saltar'],h:'Jalón con banda en la puerta',f:'Reserva 2'},
+martillo:{n:'Curl martillo',c:['Palmas mirando dentro','Codos quietos','Baja en 2 s'],h:'Mancuernas o garrafas',f:'Reserva 1-2'},
+frances:{n:'Tríceps sobre la cabeza',c:['Codos hacia el techo','Baja detrás de la cabeza','Estira sin abrir codos'],h:'Una mancuerna a dos manos',f:'Reserva 1-2'},
 tri:{n:'Tríceps con cuerda',c:['Codos pegados','Abre la cuerda abajo','Sube controlando'],h:'Mancuerna sobre la cabeza',f:'Reserva 1-2'},
 plat:{n:'Plancha lateral',c:['Cadera arriba','Apoya el lateral, no la rótula','Respira'],h:'Igual',f:'Técnica'}
 };
-// [id, series, reps, unidad, descanso]
-const D=[
-{t:'Torso A',d:'Lunes',x:[['slr',2,'12',' por pierna',30],['banca',4,'6-10','',120],['remo',4,'6-10','',120],['hom',3,'8-12','',90],['face',3,'15','',60],['curl',3,'10-12','',60],['pall',3,'10',' por lado',45],['dom',3,'máx','',90]]},
-{t:'Pierna A',d:'Miércoles',x:[['pren',5,'30-45 s','',60],['ext',3,'12','',60],['rdl',3,'8-10','',120],['cajon',3,'8',' por pierna',60],['abd',3,'15','',45],['gem',3,'15','',45],['plan',3,'30-45 s','',45],['lat',3,'12-15','',45]]},
-{t:'Torso B',d:'Jueves',x:[['incl',4,'6-10','',120],['jal',4,'6-10','',120],['remS',3,'10-12','',90],['tri',3,'10-12','',60],['plat',3,'30 s',' por lado',45],['lat',3,'12-15','',45]]},
-{t:'Pierna B',d:'Viernes',x:[['isq',4,'30 s','',45],['pren',3,'45 s','',60],['hip',4,'8-10','',120],['cajon',3,'8',' por pierna',60],['adu',3,'12','',45],['gem',3,'12',' a una pierna',45],['rdl1',3,'8',' por pierna',60],['dbug',3,'10','',45],['dom',3,'máx','',90]]}
-];
-const W=[['Lunes','Torso A + pádel',0],['Martes','Pádel',-1],['Miércoles','Pierna A',1],['Jueves','Torso B + pádel',2],['Viernes','Pierna B',3],['Sábado','Pádel',-1],['Domingo','Descanso',-1]];
+function ls0(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}
+// bloques: r vueltas, s descanso tras cada vuelta, x [id, reps, unidad]
+const TA={t:'Torso A',d:'Lunes',x:[
+{r:4,s:120,x:[['banca','6-10',''],['pren','30 s',''],['plan','30-45 s','']]},
+{r:4,s:120,x:[['remo','6-10',''],['slr','12',' por pierna'],['pall','10',' por lado']]},
+{r:3,s:90,x:[['hom','8-12',''],['curl','10-12',''],['frances','10-12','']]},
+{r:3,s:90,x:[['dom','máx','']]}]};
+const PA={t:'Pierna A',d:'Miércoles',x:[
+{r:3,s:120,x:[['cajon','8',' por pierna'],['martillo','10-12',''],['dbug','10','']]},
+{r:3,s:90,x:[['ext','12',''],['tri','10-12',''],['gem','15','']]},
+{r:3,s:120,x:[['rdl','8-10',''],['abd','15',''],['plat','30 s',' por lado']]},
+{r:3,s:60,x:[['lat','12-15','']]}]};
+const TB={t:'Torso B',d:'Jueves',x:[
+{r:4,s:120,x:[['incl','6-10',''],['isq','30 s',''],['plan','30-45 s','']]},
+{r:4,s:120,x:[['jal','6-10',''],['slr','12',' por pierna'],['pall','10',' por lado']]},
+{r:3,s:90,x:[['remS','10-12',''],['gem','15',''],['dbug','10','']]},
+{r:3,s:60,x:[['lat','12-15','']]}]};
+const PB={t:'Pierna B',d:'Viernes',x:[
+{r:3,s:120,x:[['cajon','8',' por pierna'],['face','15',''],['dbug','10','']]},
+{r:4,s:120,x:[['hip','8-10',''],['isq','30 s',''],['plan','30-45 s','']]},
+{r:3,s:120,x:[['rdl1','8',' por pierna'],['adu','12',''],['plat','30 s',' por lado']]},
+{r:3,s:90,x:[['dom','máx','']]}]};
+const TB3={t:'Torso B',d:'Viernes',x:[...TB.x.slice(0,3),PB.x[1],TB.x[3]]};
+const PLAN={4:{D:[TA,PA,TB,PB],W:[['Lunes','Torso A + pádel',0],['Martes','Pádel',-1],['Miércoles','Pierna A',1],['Jueves','Torso B + pádel',2],['Viernes','Pierna B',3],['Sábado','Pádel',-1],['Domingo','Descanso',-1]],nxt:[0,1,1,2,3,0,0]},
+3:{D:[TA,PA,TB3],W:[['Lunes','Torso A + pádel',0],['Martes','Pádel',-1],['Miércoles','Pierna A',1],['Jueves','Pádel',-1],['Viernes','Torso B + glúteo',2],['Sábado','Pádel',-1],['Domingo','Descanso',-1]],nxt:[0,1,1,2,2,0,0]}};
+let mode=ls0('app1.mode',4)===3?3:4,D=PLAN[mode].D,W=PLAN[mode].W;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const dow=(new Date().getDay()+6)%7;
-const nxt=[0,1,1,2,3,0,0];
-let cur=W[dow][2]>=0?W[dow][2]:nxt[dow];
-let open=-1;
+let cur=W[dow][2]>=0?W[dow][2]:PLAN[mode].nxt[dow];
+let open='';
 const vid=k=>'videos/'+k+'.mp4';
 const play='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
-function st(){const s=ls.get('app1.sets',{});return s.date===today()?s:{date:today(),d:{}}}
+function st(){const s=ls.get('app1.r',{});return s.date===today()?s:{date:today(),d:{}}}
+const key=()=>mode+'-'+cur;
 function render(){
-const d=D[cur],s=st(),done=s.d[cur]||{};
-document.getElementById('dlabel').textContent=W[dow][2]===cur?'Hoy · '+W[dow][0]:D[cur].d+(W[dow][2]<0?' · hoy no toca gimnasio':'');
+const d=D[cur],s=st(),done=s.d[key()]||{};
+document.getElementById('dlabel').textContent=W[dow][2]===cur?'Hoy · '+W[dow][0]:d.d+(W[dow][2]<0?' · hoy no toca gimnasio':'');
 document.getElementById('dname').textContent=d.t;
-const tot=d.x.reduce((a,x)=>a+x[1],0),got=d.x.reduce((a,x,j)=>a+(done[j]||0),0);
-document.getElementById('count').innerHTML=got+'/'+tot+'<small>series</small>';
+const tot=d.x.reduce((a,b)=>a+b.r,0),got=d.x.reduce((a,b,j)=>a+(done[j]||0),0);
+document.getElementById('count').innerHTML=got+'/'+tot+'<small>vueltas</small>';
 document.getElementById('pbar').style.width=(tot?got/tot*100:0)+'%';
-document.getElementById('list').innerHTML=d.x.map((x,j)=>{const e=E[x[0]],n=done[j]||0;
-const fin=j===d.x.length-1?'<p class="fin">Final de la sesión</p>':'';
-return fin+`<article class="ex${n>=x[1]?' done':''}${open===j?' open':''}" data-j="${j}"><div class="row"><button class="th" type="button" data-o="${j}" aria-label="Técnica de ${e.n}"><video src="${vid(x[0])}#t=4" muted playsinline preload="metadata" onerror="this.replaceWith(document.createRange().createContextualFragment(play))"></video></button><div><button class="nm" type="button" data-o="${j}">${e.n}</button><div class="dose">${x[1]} × ${x[2]}</div><div class="sub"><span class="ef">${e.f}</span> · ${x[4]} s${x[3]?' ·'+x[3]:''}</div></div><div class="sets">${Array.from({length:x[1]},(_,k)=>`<button type="button" data-s="${j}" data-k="${k}" aria-pressed="${k<n}" aria-label="Serie ${k+1}"></button>`).join('')}</div></div><div class="det">${open===j?`<video src="${vid(x[0])}" autoplay muted loop playsinline controls onerror="this.outerHTML='<div class=ph>Vídeo en preparación</div>'"></video>`:''}<ol>${e.c.map(c=>`<li>${c}</li>`).join('')}</ol><div class="home">En casa: ${e.h}</div></div></article>`}).join('');
+document.getElementById('list').innerHTML=d.x.map((b,j)=>{const n=done[j]||0,last=j===d.x.length-1,tri=b.x.length>1;
+const hd=last?'Final de la sesión':(tri?'Triserie '+(j+1):'Bloque '+(j+1));
+return `<section class="tri${n>=b.r?' done':''}"><div class="th2"><div><b>${hd}</b><span>${b.r} vueltas${tri?' seguidas':''} · descanso ${fm(b.s)}</span></div><div class="sets">${Array.from({length:b.r},(_,k)=>`<button type="button" data-s="${j}" data-k="${k}" aria-pressed="${k<n}" aria-label="Vuelta ${k+1}"></button>`).join('')}</div></div>`+
+b.x.map((x,i)=>{const e=E[x[0]],o=j+'-'+i;
+return `<article class="ex${open===o?' open':''}"><div class="row"><button class="th" type="button" data-o="${o}" aria-label="Técnica de ${e.n}"><video src="${vid(x[0])}#t=4" muted playsinline preload="metadata" onerror="this.replaceWith(document.createRange().createContextualFragment(play))"></video></button><div><button class="nm" type="button" data-o="${o}">${e.n}</button><div class="dose">${x[1]}<small>${x[2]}</small></div><div class="sub"><span class="ef">${e.f}</span></div></div></div><div class="det">${open===o?`<video src="${vid(x[0])}" autoplay muted loop playsinline controls onerror="this.outerHTML='<div class=ph>Vídeo en preparación</div>'"></video>`:''}<ol>${e.c.map(c=>`<li>${c}</li>`).join('')}</ol><div class="home">En casa: ${e.h}</div></div></article>`}).join('')+'</section>'}).join('');
 }
 document.getElementById('list').addEventListener('click',e=>{
 const sb=e.target.closest('[data-s]');
-if(sb){const j=+sb.dataset.s,k=+sb.dataset.k,s=st();s.d[cur]=s.d[cur]||{};const n=s.d[cur][j]||0;
-s.d[cur][j]=k<n?k:k+1;ls.set('app1.sets',s);render();if(k>=n){const x=D[cur].x[j];if(k+1<x[1])start(x[4]);else start(x[4]>60?90:60)}return}
-const ob=e.target.closest('[data-o]');if(ob){const j=+ob.dataset.o;open=open===j?-1:j;render()}
+if(sb){const j=+sb.dataset.s,k=+sb.dataset.k,s=st();s.d[key()]=s.d[key()]||{};const n=s.d[key()][j]||0;
+s.d[key()][j]=k<n?k:k+1;ls.set('app1.r',s);render();if(k>=n){const b=D[cur].x[j];if(k+1<b.r)start(b.s);else if(j<D[cur].x.length-1)start(b.s)}return}
+const ob=e.target.closest('[data-o]');if(ob){const o=ob.dataset.o;open=open===o?'':o;render()}
 });
 const tm=document.getElementById('tm'),tt=document.getElementById('tt');let endAt=0,iv=null;
 let ac=null;
@@ -241,8 +276,11 @@ document.getElementById('tx').onclick=()=>{clearInterval(iv);iv=null;tm.classLis
 document.getElementById('tb').onclick=bell;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&iv)tick()});
 
-document.getElementById('wk').innerHTML=W.map((w,i)=>w[2]>=0?`<button type="button" data-g="${w[2]}" class="${i===dow?'today':''}"><span>${w[0]}</span><span>${w[1]} ›</span></button>`:`<div class="${i===dow?'today':''}"><span>${w[0]}</span><span>${w[1]}</span></div>`).join('');
-document.getElementById('wk').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;cur=+b.dataset.g;open=-1;render();go('hoy')});
+function week(){document.getElementById('wk').innerHTML=W.map((w,i)=>w[2]>=0?`<button type="button" data-g="${w[2]}" class="${i===dow?'today':''}"><span>${w[0]}</span><span>${w[1]} ›</span></button>`:`<div class="${i===dow?'today':''}"><span>${w[0]}</span><span>${w[1]}</span></div>`).join('');
+for(const x of document.querySelectorAll('#md button'))x.setAttribute('aria-pressed',+x.dataset.m===mode)}
+week();
+document.getElementById('md').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=+b.dataset.m;ls.set('app1.mode',mode);D=PLAN[mode].D;W=PLAN[mode].W;cur=W[dow][2]>=0?W[dow][2]:PLAN[mode].nxt[dow];open='';week();render()});
+document.getElementById('wk').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;cur=+b.dataset.g;open='';render();go('hoy')});
 
 const pb=id=>document.getElementById(id).innerHTML=Array.from({length:11},(_,i)=>`<button type="button" data-v="${i}" aria-pressed="${i===0}">${i}</button>`).join('');
 pb('pp');pb('pn');

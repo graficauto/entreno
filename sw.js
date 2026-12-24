@@ -1,5 +1,5 @@
-const C='entreno-v2';
-const FILES=["./","index.html","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png","fonts/oswald-latin.woff2","videos/abd.mp4","videos/adu.mp4","videos/banca.mp4","videos/cajon.mp4","videos/curl.mp4","videos/dbug.mp4","videos/dom.mp4","videos/ext.mp4","videos/face.mp4","videos/gem.mp4","videos/hip.mp4","videos/hom.mp4","videos/incl.mp4","videos/isq.mp4","videos/jal.mp4","videos/lat.mp4","videos/pall.mp4","videos/plan.mp4","videos/plat.mp4","videos/pren.mp4","videos/rdl.mp4","videos/rdl1.mp4","videos/remS.mp4","videos/remo.mp4","videos/slr.mp4","videos/tri.mp4"];
+const C='entreno-v3';
+const FILES=["./","index.html","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png","fonts/oswald-latin.woff2","videos/abd.mp4","videos/adu.mp4","videos/banca.mp4","videos/cajon.mp4","videos/curl.mp4","videos/dbug.mp4","videos/dom.mp4","videos/ext.mp4","videos/face.mp4","videos/gem.mp4","videos/hip.mp4","videos/hom.mp4","videos/incl.mp4","videos/isq.mp4","videos/jal.mp4","videos/lat.mp4","videos/pall.mp4","videos/plan.mp4","videos/plat.mp4","videos/pren.mp4","videos/rdl.mp4","videos/rdl1.mp4","videos/remS.mp4","videos/remo.mp4","videos/slr.mp4","videos/tri.mp4","videos/martillo.mp4","videos/frances.mp4"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 async function ranged(req,res){
