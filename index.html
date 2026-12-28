@@ -183,7 +183,7 @@ abd:{n:'Abductores en máquina',c:['Abre con fuerza','Vuelve en 2 segundos','Esp
 gem:{n:'Gemelos de pie',c:['Sube en 1 segundo','Pausa arriba','Baja en 3 hasta estirar'],h:'En un escalón, a una pierna',f:'Reserva 2'},
 rdl1:{n:'Peso muerto rumano a una pierna',c:['Mancuerna en la mano contraria','Cadera atrás, cadera cuadrada','Pierna libre en línea con la espalda'],h:'Igual, con mancuerna o garrafa',f:'Reserva 3'},
 plan:{n:'Plancha frontal',c:['Cuerpo en línea','Glúteos apretados','Sin apoyar rodillas'],h:'Igual',f:'Técnica'},
-isq:{n:'Isquios isométrico',c:['Rodilla a 30°','Talón clavado hacia ti','Media fuerza, sin dolor'],h:'Igual',f:'5-7 de 10'},
+isq:{n:'Isquios isométrico',c:['Rodilla a 30°','Talón clavado hacia ti','Media fuerza, sin dolor'],h:'Igual',f:'Máx. 5 de 10'},
 hip:{n:'Hip thrust',c:['Espalda en el banco','Pies cerca','Aprieta 2 s arriba'],h:'Puente con mancuerna',f:'Reserva 3'},
 adu:{n:'Aductores, suave',c:['Recorrido corto','Peso ligero','Si molesta, balón entre rodillas'],h:'Balón entre las rodillas',f:'Suave'},
 dbug:{n:'Dead bug',c:['Lumbar pegada al suelo','Brazo y pierna contrarios','Lento'],h:'Igual',f:'Técnica'},
@@ -199,6 +199,9 @@ jal:{n:'Jalón al pecho',c:['Agarre ancho','Baja los codos','Al pecho, no a la n
 remS:{n:'Remo en polea baja',c:['Espalda recta','Hacia el ombligo','Rodillas sin bloquear'],h:'Banda sentado',f:'Reserva 1-2'},
 lat:{n:'Elevaciones laterales',c:['Codo algo doblado','Hasta el hombro','Sin impulso'],h:'Mancuernas',f:'Reserva 1-2'},
 dom:{n:'Dominadas',c:['Agarre algo más ancho que los hombros','Pecho hacia la barra','Baja apoyando en un banco, sin saltar'],h:'Jalón con banda en la puerta',f:'Reserva 2'},
+tke:{n:'Extensión terminal con banda',c:['Banda detrás de la rodilla','Estira del todo y aprieta 2 s','Rodilla alineada con el pie'],h:'Banda atada a una pata de mesa',f:'Aprieta, sin cansarte'},
+pren1:{n:'Prensa a una pierna',c:['Baja solo hasta 45°','Rodilla hacia el segundo dedo','Estira del todo y aprieta'],h:'Subida al escalón lenta',f:'Reserva 3'},
+pared:{n:'Sentadilla en pared con balón',c:['Rodillas a 45°, no más','Aprieta el balón suave','Espalda pegada a la pared'],h:'Igual, con un cojín',f:'4 de 10'},
 martillo:{n:'Curl martillo',c:['Palmas mirando dentro','Codos quietos','Baja en 2 s'],h:'Mancuernas o garrafas',f:'Reserva 1-2'},
 frances:{n:'Tríceps sobre la cabeza',c:['Codos hacia el techo','Baja detrás de la cabeza','Estira sin abrir codos'],h:'Una mancuerna a dos manos',f:'Reserva 1-2'},
 tri:{n:'Tríceps con cuerda',c:['Codos pegados','Abre la cuerda abajo','Sube controlando'],h:'Mancuerna sobre la cabeza',f:'Reserva 1-2'},
@@ -208,23 +211,23 @@ function ls0(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){ret
 // bloques: r vueltas, s descanso tras cada vuelta, x [id, reps, unidad]
 const TA={t:'Torso A',d:'Lunes',x:[
 {r:4,s:120,x:[['banca','6-10',''],['pren','30 s',''],['plan','30-45 s','']]},
-{r:4,s:120,x:[['remo','6-10',''],['slr','12',' por pierna'],['pall','10',' por lado']]},
+{r:4,s:120,x:[['remo','6-10',''],['tke','15',' por pierna'],['pall','10',' por lado']]},
 {r:3,s:90,x:[['hom','8-12',''],['curl','10-12',''],['frances','10-12','']]},
 {r:3,s:90,x:[['dom','máx','']]}]};
 const PA={t:'Pierna A',d:'Miércoles',x:[
 {r:3,s:120,x:[['cajon','8',' por pierna'],['martillo','10-12',''],['dbug','10','']]},
 {r:3,s:90,x:[['ext','12',''],['tri','10-12',''],['gem','15','']]},
-{r:3,s:120,x:[['rdl','8-10',''],['abd','15',''],['plat','30 s',' por lado']]},
+{r:3,s:120,x:[['rdl','8-10',''],['abd','15',''],['tke','15',' por pierna']]},
 {r:3,s:60,x:[['lat','12-15','']]}]};
 const TB={t:'Torso B',d:'Jueves',x:[
 {r:4,s:120,x:[['incl','6-10',''],['isq','30 s',''],['plan','30-45 s','']]},
-{r:4,s:120,x:[['jal','6-10',''],['slr','12',' por pierna'],['pall','10',' por lado']]},
+{r:4,s:120,x:[['jal','6-10',''],['tke','15',' por pierna'],['pall','10',' por lado']]},
 {r:3,s:90,x:[['remS','10-12',''],['gem','15',''],['dbug','10','']]},
 {r:3,s:60,x:[['lat','12-15','']]}]};
 const PB={t:'Pierna B',d:'Viernes',x:[
 {r:3,s:120,x:[['cajon','8',' por pierna'],['face','15',''],['dbug','10','']]},
-{r:4,s:120,x:[['hip','8-10',''],['isq','30 s',''],['plan','30-45 s','']]},
-{r:3,s:120,x:[['rdl1','8',' por pierna'],['adu','12',''],['plat','30 s',' por lado']]},
+{r:3,s:120,x:[['pren1','10',' por pierna'],['isq','30 s',''],['plan','30-45 s','']]},
+{r:4,s:120,x:[['hip','8-10',''],['pared','30 s',''],['plat','30 s',' por lado']]},
 {r:3,s:90,x:[['dom','máx','']]}]};
 const TB3={t:'Torso B',d:'Viernes',x:[...TB.x.slice(0,3),PB.x[1],TB.x[3]]};
 const PLAN={4:{D:[TA,PA,TB,PB],W:[['Lunes','Torso A + pádel',0],['Martes','Pádel',-1],['Miércoles','Pierna A',1],['Jueves','Torso B + pádel',2],['Viernes','Pierna B',3],['Sábado','Pádel',-1],['Domingo','Descanso',-1]],nxt:[0,1,1,2,3,0,0]},
