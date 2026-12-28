@@ -102,6 +102,7 @@ nav button[aria-current=page]{color:var(--lime)}
 .tri .ex{margin-bottom:6px}.tri .ex:last-child{margin-bottom:0}
 .tri .row{grid-template-columns:56px minmax(0,1fr)}
 .dose small{font-size:16px;font-weight:500;margin-left:4px}
+.yt{display:block;margin-top:10px;padding:12px 16px;border-radius:999px;background:#ff0033;color:#fff;font-weight:700;text-align:center;text-decoration:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -233,6 +234,7 @@ const TB3={t:'Torso B',d:'Viernes',x:[...TB.x.slice(0,3),PB.x[1],TB.x[3]]};
 const PLAN={4:{D:[TA,PA,TB,PB],W:[['Lunes','Torso A + pádel',0],['Martes','Pádel',-1],['Miércoles','Pierna A',1],['Jueves','Torso B + pádel',2],['Viernes','Pierna B',3],['Sábado','Pádel',-1],['Domingo','Descanso',-1]],nxt:[0,1,1,2,3,0,0]},
 3:{D:[TA,PA,TB3],W:[['Lunes','Torso A + pádel',0],['Martes','Pádel',-1],['Miércoles','Pierna A',1],['Jueves','Pádel',-1],['Viernes','Torso B + glúteo',2],['Sábado','Pádel',-1],['Domingo','Descanso',-1]],nxt:[0,1,1,2,2,0,0]}};
 let mode=ls0('app1.mode',4)===3?3:4,D=PLAN[mode].D,W=PLAN[mode].W;
+const YT={'banca':'0GAdHFvfp3k','pren':'yFdDUEgZKCw','plan':'AD1YG9b88bk','remo':'kEyu3GkRavA','tke':'hY47HZWieJo','pall':'9tVXyuVc77k','hom':'bTqxQNOxhXE','curl':'jkwxFce71ao','frances':'iXY0jm665GQ','dom':'QbrWu47lbyY','cajon':'y6bVbtICZ7I','martillo':'RHdacbwKbTo','dbug':'aGy7ilK9rg4','ext':'KsebeW8gCxU','tri':'SGuBVOZmvnA','gem':'1BL4681pIz4','rdl':'ZiO69NlLlYo','abd':'2vCRMi-lgJ4','lat':'V3LaKO8iZUE','incl':'oTD5g77GgSA','isq':'FVqOhPeybyE','jal':'Ln0CZzrlTEw','remS':'R2ZjMO4YEMA','face':'X-xCQ1gh-kA','pren1':'EHi53YmlfhE','hip':'aMntMBkmv0g','pared':'a6lPcRJgIp8','plat':'kyOeSuh7LLo'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -254,7 +256,7 @@ document.getElementById('list').innerHTML=d.x.map((b,j)=>{const n=done[j]||0,las
 const hd=last?'Final de la sesión':(tri?'Triserie '+(j+1):'Bloque '+(j+1));
 return `<section class="tri${n>=b.r?' done':''}"><div class="th2"><div><b>${hd}</b><span>${b.r} vueltas${tri?' seguidas':''} · descanso ${fm(b.s)}</span></div><div class="sets">${Array.from({length:b.r},(_,k)=>`<button type="button" data-s="${j}" data-k="${k}" aria-pressed="${k<n}" aria-label="Vuelta ${k+1}"></button>`).join('')}</div></div>`+
 b.x.map((x,i)=>{const e=E[x[0]],o=j+'-'+i;
-return `<article class="ex${open===o?' open':''}"><div class="row"><button class="th" type="button" data-o="${o}" aria-label="Técnica de ${e.n}"><video src="${vid(x[0])}#t=4" muted playsinline preload="metadata" onerror="this.replaceWith(document.createRange().createContextualFragment(play))"></video></button><div><button class="nm" type="button" data-o="${o}">${e.n}</button><div class="dose">${x[1]}<small>${x[2]}</small></div><div class="sub"><span class="ef">${e.f}</span></div></div></div><div class="det">${open===o?`<video src="${vid(x[0])}" autoplay muted loop playsinline controls onerror="this.outerHTML='<div class=ph>Vídeo en preparación</div>'"></video>`:''}<ol>${e.c.map(c=>`<li>${c}</li>`).join('')}</ol><div class="home">En casa: ${e.h}</div></div></article>`}).join('')+'</section>'}).join('');
+return `<article class="ex${open===o?' open':''}"><div class="row"><button class="th" type="button" data-o="${o}" aria-label="Técnica de ${e.n}"><video src="${vid(x[0])}#t=4" muted playsinline preload="metadata" onerror="this.replaceWith(document.createRange().createContextualFragment(play))"></video></button><div><button class="nm" type="button" data-o="${o}">${e.n}</button><div class="dose">${x[1]}<small>${x[2]}</small></div><div class="sub"><span class="ef">${e.f}</span></div></div></div><div class="det">${open===o?`<video src="${vid(x[0])}" autoplay muted loop playsinline controls onerror="this.outerHTML='<div class=ph>Vídeo en preparación</div>'"></video>`:''}<ol>${e.c.map(c=>`<li>${c}</li>`).join('')}</ol><div class="home">En casa: ${e.h}</div>${YT[x[0]]?`<a class="yt" href="https://www.youtube.com/watch?v=${YT[x[0]]}" target="_blank" rel="noopener">▶ Ver explicación en YouTube</a>${x[0]==='isq'?'<div class="home">En el vídeo lo hace a 90°; tú, a 30°.</div>':''}`:''}</div></article>`}).join('')+'</section>'}).join('');
 }
 document.getElementById('list').addEventListener('click',e=>{
 const sb=e.target.closest('[data-s]');
