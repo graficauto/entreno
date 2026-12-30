@@ -112,7 +112,7 @@ nav button[aria-current=page]{color:var(--lime)}
 <section class="view on" id="v-hoy">
 <div class="top"><div class="hd"><div><div class="day" id="dlabel"></div><h1 id="dname"></h1></div><div class="ring" id="count"></div></div>
 <div class="bar"><i id="pbar" style="width:0"></i></div></div>
-<p class="soft" id="soft" style="display:none;margin:0 0 12px">Versión sin agarre: nada de remos, jalones, dominadas ni curl. Para volver al torso normal, ve a Semana.</p>
+<p class="soft" id="soft" style="display:none;margin:0 0 12px">Versión sin agarre: nada de remos, jalones, dominadas, curl, tríceps ni peso muerto. Para volver al torso normal, ve a Semana.</p>
 <div id="list"></div>
 <p class="soft" style="margin-top:14px">Haz los ejercicios de cada triserie seguidos, sin descanso. Al acabar la vuelta, toca un círculo y arranca el descanso. En azul, cuántas repeticiones dejar en reserva. Toca el ejercicio para ver el vídeo.</p>
 </section>
@@ -120,7 +120,7 @@ nav button[aria-current=page]{color:var(--lime)}
 <section class="view" id="v-semana">
 <h1>Semana</h1>
 <div class="tg" id="md"><button type="button" data-m="4" aria-pressed="true">4 días</button><button type="button" data-m="3" aria-pressed="false">3 días</button></div>
-<div class="lbl">Torso sin agarre (temporal)</div>
+<div class="lbl">Sesiones sin agarre (temporal)</div>
 <div class="tg" id="sg"><button type="button" data-s="1" aria-pressed="true">Sí</button><button type="button" data-s="0" aria-pressed="false">No, torso normal</button></div>
 <h2>Toca un día de gimnasio para abrirlo</h2>
 <div class="wk" id="wk"></div>
@@ -239,6 +239,10 @@ const SG={x:[
 {r:3,s:90,x:[['pmaq','10-12',''],['pren','30 s',''],['plan','30-45 s','']]},
 {r:3,s:90,x:[['hmaq','10-12',''],['tke','15',' por pierna'],['dbug','10','']]},
 {r:3,s:60,x:[['gem','15',''],['plat','30 s',' por lado']]}]};
+const SGA={x:[
+{r:3,s:120,x:[['cajon','8',' por pierna, bajito'],['pmaq','10-12',''],['dbug','10','']]},
+{r:3,s:90,x:[['ext','12',' ligera'],['hmaq','10-12',''],['gem','15',' sin mancuernas']]},
+{r:3,s:90,x:[['abd','15',''],['tke','15',' por pierna'],['plan','30-45 s','']]}]};
 const TB3={t:'Torso B',d:'Viernes',x:[...TB.x.slice(0,3),PB.x[1],TB.x[3]]};
 const PLAN={4:{D:[TA,PA,TB,PB],W:[['Lunes','Torso A + pádel',0],['Martes','Pádel',-1],['Miércoles','Pierna A',1],['Jueves','Torso B + pádel',2],['Viernes','Pierna B',3],['Sábado','Pádel',-1],['Domingo','Descanso',-1]],nxt:[0,1,1,2,3,0,0]},
 3:{D:[TA,PA,TB3],W:[['Lunes','Torso A + pádel',0],['Martes','Pádel',-1],['Miércoles','Pierna A',1],['Jueves','Pádel',-1],['Viernes','Torso B + glúteo',2],['Sábado','Pádel',-1],['Domingo','Descanso',-1]],nxt:[0,1,1,2,2,0,0]}};
@@ -252,7 +256,7 @@ const dow=(new Date().getDay()+6)%7;
 let cur=W[dow][2]>=0?W[dow][2]:PLAN[mode].nxt[dow];
 let open='';
 const vid=k=>'videos/'+((E[k]&&E[k].v)||k)+'.mp4';
-const day=()=>{const d=D[cur];return soft&&d.t.startsWith('Torso')?{t:d.t,d:d.d,x:SG.x,soft:1}:d};
+const day=()=>{const d=D[cur];if(!soft)return d;if(d.t.startsWith('Torso'))return{t:d.t,d:d.d,x:SG.x,soft:1};if(d.t==='Pierna A')return{t:d.t,d:d.d,x:SGA.x,soft:1};return d};
 const play='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
 function st(){const s=ls.get('app1.r',{});return s.date===today()?s:{date:today(),d:{}}}
 const key=()=>mode+'-'+cur+(day().soft?'s':'');
